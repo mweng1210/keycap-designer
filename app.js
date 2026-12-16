@@ -11,8 +11,8 @@ const PRE={
   xda:{si:2.0,sb:2.0,sf:2.0,gap:0.85,h:[9.1,9.1,9.1,9.1]},
   dsa:{si:2.75,sb:2.75,sf:2.75,gap:0.85,h:[7.6,7.6,7.6,7.6]}
 };
-const S={prof:'cherry',...JSON.parse(JSON.stringify(PRE.cherry)),mode:'proj',fit:'cover',zoom:100,ox:0,oy:0,bg:'#1d1f27',
-  leg:'enko',pos:'tl',ls:3.4,lc:'#ffffff',ol:true,oc:'#111111',ko:true,dpi:300,bleed:1,sheet:'kb',labels:true,cs:'#2b2e36',ghost:true};
+const S={prof:'cherry',...JSON.parse(JSON.stringify(PRE.cherry)),mode:'proj',fit:'cover',zoom:100,ox:0,oy:0,bg:'#dfeaf8',
+  leg:'enko',pos:'tl',ls:3.4,lc:'#1f3a68',ol:true,oc:'#ffffff',ko:true,dpi:300,bleed:1,sheet:'kb',labels:true,cs:'#d6e2f2',ghost:true};
 let SRC=null; // {full,prev}
 let sel=null;
 
@@ -77,7 +77,7 @@ const GROUPS=[
   {id:'pad',name:'넘패드',ids:['NumLock','NumDiv','NumMul','NumSub','Num7','Num8','Num9','NumAdd','Num4','Num5','Num6','Num1','Num2','Num3','NumEnter','Num0','NumDot']},
   {id:'media',name:'넘패드 위 4키',ids:['Mute','VolDown','VolUp','Calc']}
 ];
-GROUPS.forEach(g=>Object.assign(g,{mode:'global',img:null,color:'#e8e4dc',lc:null,hide:false,keys:[]}));
+GROUPS.forEach(g=>Object.assign(g,{mode:'global',img:null,color:'#cfe3fb',lc:null,hide:false,keys:[]}));
 const alpha=GROUPS.find(g=>g.id==='alpha');
 KEYS.forEach(k=>{k.g=GROUPS.find(g=>g.ids.includes(k.id))||alpha;k.g.keys.push(k)});
 let curG=GROUPS[0],gShow=false;
@@ -185,14 +185,15 @@ function renderNet(ctx,k,bl,hi,leg=true){
 /* ---------- sample artwork ---------- */
 function sample(){
   const c=document.createElement('canvas');c.width=3000;c.height=Math.round(3000*KH/KW);const x=c.getContext('2d'),W=c.width,H=c.height;
-  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1b1f4a');gr.addColorStop(.45,'#7a3a8c');gr.addColorStop(.75,'#ff6a4d');gr.addColorStop(1,'#ffc46b');
+  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#a9d2fb');gr.addColorStop(.5,'#d7ebff');gr.addColorStop(1,'#f4f9ff');
   x.fillStyle=gr;x.fillRect(0,0,W,H);
-  const sg=x.createRadialGradient(W*.68,H*.62,10,W*.68,H*.62,H*.42);sg.addColorStop(0,'#fff3c4');sg.addColorStop(.35,'#ffd27a');sg.addColorStop(1,'rgba(255,190,110,0)');
-  x.fillStyle=sg;x.beginPath();x.arc(W*.68,H*.62,H*.42,0,7);x.fill();
-  x.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<160;i++){const sx=(i*977)%W,sy=(i*331)%(H*.4);x.fillRect(sx,sy,3,3)}
-  const cols=['#4a2a6e','#35215a','#231a45','#140f2c'];
+  const sg=x.createRadialGradient(W*.72,H*.3,10,W*.72,H*.3,H*.5);sg.addColorStop(0,'rgba(255,255,255,.95)');sg.addColorStop(.25,'rgba(255,255,255,.6)');sg.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=sg;x.fillRect(0,0,W,H);
+  const cloud=(cx,cy,s)=>{x.fillStyle='rgba(255,255,255,.85)';[[0,0,1],[.9,.15,.8],[-.9,.18,.75],[.35,-.35,.7],[-.4,-.25,.6]].forEach(([dx,dy,r])=>{x.beginPath();x.arc(cx+dx*s,cy+dy*s,r*s,0,7);x.fill()})};
+  cloud(W*.18,H*.2,H*.07);cloud(W*.46,H*.13,H*.05);cloud(W*.88,H*.22,H*.06);
+  const cols=['#bcdcfb','#93c2f4','#6ea6ea','#4f88dc'];
   cols.forEach((cl,j)=>{x.fillStyle=cl;x.beginPath();x.moveTo(0,H);
-    for(let px=0;px<=W;px+=20){const yy=H*(.55+j*.12)+Math.sin(px/(260-j*30)+j*1.7)*H*(.07-j*.01)+Math.sin(px/90+j)*H*.015;x.lineTo(px,yy)}
+    for(let px=0;px<=W;px+=20){const yy=H*(.5+j*.13)+Math.sin(px/(300-j*35)+j*1.9)*H*(.06-j*.008)+Math.sin(px/110+j)*H*.012;x.lineTo(px,yy)}
     x.lineTo(W,H);x.fill()});
   return c;
 }
@@ -251,7 +252,7 @@ function buildMeshes(){
 }
 function markSel(){
   if(!T3.ok)return;if(T3.edge){T3.edge.parent&&T3.edge.parent.remove(T3.edge);T3.edge.geometry.dispose();T3.edge=null}
-  if(sel&&sel.mesh){const e=new THREE.LineSegments(new THREE.EdgesGeometry(sel.mesh.geometry,30),new THREE.LineBasicMaterial({color:0xff5a2e,depthTest:false}));e.renderOrder=5;sel.mesh.add(e);T3.edge=e}
+  if(sel&&sel.mesh){const e=new THREE.LineSegments(new THREE.EdgesGeometry(sel.mesh.geometry,30),new THREE.LineBasicMaterial({color:0x1f5fd1,depthTest:false}));e.renderOrder=5;sel.mesh.add(e);T3.edge=e}
   req();
 }
 const cam={th:0,ph:.95,r:600};
@@ -266,13 +267,13 @@ function init3D(){
   const st=$('stage');
   if(!window.THREE){$('smsg').textContent='3D 엔진을 불러오지 못했어요. 배치도와 전개도, 인쇄 파일은 그대로 쓸 수 있어요.';return}
   try{
-    const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.setClearColor(0x16171c);
+    const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.setClearColor(0x000000,0);
     st.prepend(r.domElement);T3.r=r;
     const T=Math.min(4096,r.capabilities.maxTextureSize);ATL=document.createElement('canvas');ATL.width=ATL.height=T;
     const sc=new THREE.Scene();T3.scene=sc;
-    sc.add(new THREE.HemisphereLight(0xffffff,0x40424a,.75));
-    const dl=new THREE.DirectionalLight(0xffffff,.65);dl.position.set(-160,420,320);sc.add(dl);
-    const dl2=new THREE.DirectionalLight(0xffffff,.25);dl2.position.set(300,200,-200);sc.add(dl2);
+    sc.add(new THREE.HemisphereLight(0xffffff,0x9fb2cf,.62));
+    const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(-160,420,320);sc.add(dl);
+    const dl2=new THREE.DirectionalLight(0xffffff,.18);dl2.position.set(300,200,-200);sc.add(dl2);
     const tex=new THREE.CanvasTexture(ATL);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=r.capabilities.getMaxAnisotropy();T3.tex=tex;
     T3.mat=new THREE.MeshStandardMaterial({map:tex,roughness:.62,metalness:0});
     const plate=new THREE.Mesh(new THREE.BoxGeometry(KW+18,12,KH+18),new THREE.MeshStandardMaterial({color:S.cs,roughness:.75}));plate.position.y=-6.2;sc.add(plate);T3.plate=plate;
@@ -312,14 +313,14 @@ function drawLayout(c,s,pad,ui,hi){
   if(ui&&r&&S.ghost){c.save();c.beginPath();c.rect(-pad/s,-pad/s,KW+2*pad/s,KH+2*pad/s);c.clip();c.globalAlpha=.3;c.drawImage(SRC.prev,r.x,r.y,r.w,r.h);c.restore()}
   for(const k of KEYS){const g=geom(k);c.save();c.beginPath();c.rect(g.bx,g.by,g.bw,g.bh);c.clip();c.fillStyle=bgOf(k);c.fill();drawPlan(c,k,g,hi);planLegends(c,k,g);c.restore()}
   for(const k of KEYS){const g=geom(k);
-    if(ui){c.lineWidth=.35;c.strokeStyle='rgba(255,255,255,.55)';c.strokeRect(g.bx,g.by,g.bw,g.bh);
+    if(ui){c.lineWidth=.35;c.strokeStyle='rgba(255,255,255,.7)';c.strokeRect(g.bx,g.by,g.bw,g.bh);
       c.strokeStyle='rgba(255,255,255,.22)';c.strokeRect(g.tx,g.ty,g.tw,g.th)}
     else{c.lineWidth=.25;c.strokeStyle='rgba(0,0,0,.28)';c.strokeRect(g.bx,g.by,g.bw,g.bh);
       c.strokeStyle='rgba(255,255,255,.10)';c.strokeRect(g.tx,g.ty,g.tw,g.th)}}
-  if(ui&&gShow){c.setLineDash([2.2,1.4]);c.lineWidth=.7;c.strokeStyle='#ffd23f';
-    for(const k of curG.keys){const g=geom(k);c.strokeRect(g.bx+.9,g.by+.9,g.bw-1.8,g.bh-1.8)}
+  if(ui&&gShow){for(const k of curG.keys){const g=geom(k);c.setLineDash([]);c.lineWidth=1.3;c.strokeStyle='rgba(255,255,255,.9)';c.strokeRect(g.bx+.9,g.by+.9,g.bw-1.8,g.bh-1.8);
+    c.setLineDash([2.2,1.4]);c.lineWidth=.8;c.strokeStyle='#2f7ff0';c.strokeRect(g.bx+.9,g.by+.9,g.bw-1.8,g.bh-1.8)}
     c.setLineDash([])}
-  if(ui&&sel){const g=geom(sel);c.lineWidth=1.1;c.strokeStyle='#ff5a2e';c.strokeRect(g.bx,g.by,g.bw,g.bh)}
+  if(ui&&sel){const g=geom(sel);c.lineWidth=2;c.strokeStyle='#ffffff';c.strokeRect(g.bx,g.by,g.bw,g.bh);c.lineWidth=1.1;c.strokeStyle='#1f5fd1';c.strokeRect(g.bx,g.by,g.bw,g.bh)}
   c.restore();
 }
 function drawMap(){
@@ -339,15 +340,16 @@ new ResizeObserver(()=>drawMap()).observe(MAP);
 
 /* ---------- selected key panel ---------- */
 const NET=$('net');
+const NETBG=()=>getComputedStyle(NET).backgroundColor||'#f3f8fe';
 function drawNet(){
   const w=NET.clientWidth||320,dpr=Math.min(devicePixelRatio,2);
   if(!sel){const h=120;NET.width=Math.round(w*dpr);NET.height=Math.round(h*dpr);NET.style.height=h+'px';
-    const c=NET.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#f4f3f0';c.fillRect(0,0,w,h);
-    c.fillStyle='#8a8a8a';c.font=`14px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('3D 미리보기나 배치도에서 키를 눌러 보세요',w/2,h/2);
+    const c=NET.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=NETBG();c.fillRect(0,0,w,h);
+    c.fillStyle='#8a99b0';c.font=`14px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('3D 미리보기나 배치도에서 키를 눌러 보세요',w/2,h/2);
     $('dims').textContent='';return}
   const bl=S.bleed,g=geom(sel),n=net(g,bl);const sc=Math.min((w-24)/n.W,180/n.H);const h=Math.round(n.H*sc+24);
   NET.width=Math.round(w*dpr);NET.height=Math.round(h*dpr);NET.style.height=h+'px';
-  const c=NET.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#f4f3f0';c.fillRect(0,0,w,h);
+  const c=NET.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=NETBG();c.fillRect(0,0,w,h);
   const ox=(w-n.W*sc)/2,oy=12;c.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
   renderNet(c,sel,bl,false);
   c.lineWidth=.22;
@@ -571,9 +573,9 @@ async function shot3D(){
   if(busy)return;busy=true;
   try{
     const r=T3.r,st=$('stage'),w=st.clientWidth,h=st.clientHeight,f=Math.max(1,Math.min(4,2800/w)),tr=$('iTr').checked;
-    r.setPixelRatio(1);r.setSize(Math.round(w*f),Math.round(h*f),false);r.setClearColor(0x16171c,tr?0:1);
+    r.setPixelRatio(1);r.setSize(Math.round(w*f),Math.round(h*f),false);r.setClearColor(0xe3eefb,tr?0:1);
     r.render(T3.scene,T3.cam);const url=r.domElement.toDataURL('image/png');
-    r.setClearColor(0x16171c,1);r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);req();
+    r.setClearColor(0x000000,0);r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);req();
     await saveFile('keycap_preview_3d.png',b64Blob(url));
   }catch(e){console.error(e);toast('이미지를 만들다 문제가 생겼어요.')}
   busy=false;
