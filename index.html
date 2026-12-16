@@ -121,8 +121,8 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);padding:6px 0;mi
 #net{display:block;width:100%;background:light-dark(#f3f8fe,#0f192a);border-radius:14px;margin:10px 0 8px}
 .dims{font-size:12px;color:var(--mute);margin:0}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--mute);flex-wrap:wrap;margin-top:6px}
-.legend i{display:inline-block;width:18px;height:0;border-top:2px solid #00a651;vertical-align:middle;margin-right:5px}
-.legend i.t{border-top-color:#e60012}.legend i.b{border-top:2px dotted #8a96a8}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid #6fbf45;vertical-align:middle;margin-right:5px}
+.legend i.t{border-top-color:#ed2b29}.legend i.b{border-top:2px dotted #8a96a8}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 6px}
 .chips button{min-height:34px;padding:5px 13px;font-size:13px;font-weight:500}
 .chips button.on{border-color:transparent;background:var(--acc);color:var(--on-acc);font-weight:600}
@@ -192,7 +192,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);padding:6px 0;mi
     <p class="gk" id="kGrp"></p>
     <canvas id="net" height="220"></canvas>
     <p class="dims" id="dims"></p>
-    <div class="legend"><span><i></i>전개도 외곽</span><span><i class="t"></i>윗면</span><span><i class="b"></i>도련 끝</span></div>
+    <div class="legend"><span><i></i>외곽(인쇄 영역)·윗면</span><span><i class="t"></i>글자 안전영역</span><span><i class="b"></i>도련 끝</span></div>
     <div class="btns"><button id="bKimg">이 키에만 이미지</button><button id="bKclr">개별 이미지 지우기</button></div>
     <input type="file" id="fKey" accept="image/*" hidden>
     <div class="f"><label for="iKl">각인 문구</label><input type="text" id="iKl" placeholder="기본값"></div>
@@ -201,12 +201,13 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);padding:6px 0;mi
 
   <div class="card">
     <h2>인쇄 파일</h2>
+    <div class="f"><label for="iTpl">규격</label><select id="iTpl"><option value="mg" selected>몬스타기어 템플릿</option><option value="calc">프로파일로 계산</option></select></div>
     <div class="f"><label for="iDpi">해상도</label><select id="iDpi"><option value="300" selected>300 DPI (권장)</option><option value="450">450 DPI</option><option value="600">600 DPI (파일 큼)</option></select></div>
-    <div class="f"><label for="iBl">도련 <span id="vBl">1.0mm</span></label><input type="range" id="iBl" min="0" max="3" step="0.5" value="1"></div>
-    <div class="f"><label for="iSheet">판 크기</label><select id="iSheet"><option value="kb" selected>키보드 배열대로 한 장</option><option value="fit">빈틈없이 한 장 (가로 420mm)</option><option value="a3">A3 가로 여러 장</option><option value="a4">A4 가로 여러 장</option></select></div>
+    <div class="f"><label for="iBl">도련 <span id="vBl">0.0mm</span></label><input type="range" id="iBl" min="0" max="3" step="0.5" value="0"></div>
+    <div class="f"><label for="iSheet">판 크기</label><select id="iSheet"><option value="mg" selected>몬스타기어 파일과 같은 위치</option><option value="kb">키보드 배열대로 한 장</option><option value="fit">빈틈없이 한 장 (가로 420mm)</option><option value="a3">A3 가로 여러 장</option><option value="a4">A4 가로 여러 장</option></select></div>
     <label class="chk"><input type="checkbox" id="iLbl" checked>키 번호·이름 표시</label>
     <div class="btns"><button class="pri" id="bAi2">AI 받기</button><button id="bPdf2">PDF</button></div>
-    <p class="tip">AI 파일은 Illustrator에서 바로 열리는 PDF 호환 형식이에요. 키마다 네모 전개도 이미지와 초록 외곽선·빨간 윗면선(벡터)이 들어가고, 줄마다 R4~R1이 붙어요. 이미지는 RGB라서 업체가 CMYK를 원하는지 확인해 주세요.</p>
+    <p class="tip">"몬스타기어 템플릿" 규격이면 키마다 외곽(인쇄 영역)·윗면·안전영역이 몬스타기어 작업파일과 같은 치수로 나와요. "같은 위치"로 받으면 대지 크기와 칸 위치까지 같아서, 몬스타기어 파일에 그대로 겹쳐 붙일 수 있어요. AI 파일은 Illustrator에서 바로 열리는 PDF 호환 형식이고, 이미지는 RGB라서 CMYK 변환은 업체와 확인해 주세요.</p>
     <hr class="sep">
     <h2>키별 이미지 따로 받기</h2>
     <p class="sub">키마다 들어갈 그림을 전개도 크기대로 잘라 PNG로 묶어 줘요. 업체 템플릿에 직접 앉힐 때 써요.</p>

@@ -12,7 +12,7 @@ const PRE={
   dsa:{si:2.75,sb:2.75,sf:2.75,gap:0.85,h:[7.6,7.6,7.6,7.6]}
 };
 const S={prof:'cherry',...JSON.parse(JSON.stringify(PRE.cherry)),mode:'proj',fit:'cover',zoom:100,ox:0,oy:0,bg:'#dfeaf8',
-  leg:'enko',pos:'tl',ls:3.4,lc:'#1f3a68',ol:true,oc:'#ffffff',ko:true,dpi:300,bleed:1,sheet:'kb',labels:true,cs:'#d6e2f2',ghost:true};
+  leg:'enko',pos:'tl',ls:3.4,lc:'#1f3a68',ol:true,oc:'#ffffff',ko:true,dpi:300,bleed:1,sheet:'mg',labels:true,cs:'#d6e2f2',ghost:true,tpl:'mg',bleed:0};
 let SRC=null; // {full,prev}
 let sel=null;
 
@@ -93,19 +93,26 @@ function geom(k){
   const tx=bx+si, ty=by+sb, tw=bw-2*si, th=bh-sb-sf;
   return {bx,by,bw,bh,tx,ty,tw,th,H,si,sb,sf,sL:Math.hypot(si,H),sB:Math.hypot(sb,H),sF:Math.hypot(sf,H)};
 }
+/* Monstargear 5-side dye-sub template (2025-12-24 customer file), per key in mm:
+   [outer x, outer y on their artboard, outer W, outer H, top-face left, top-face top, top-face W, top-face H].
+   Outer = print area (green), top face = green inner line, safe area = top face inset 1.2mm (red). */
+const MG={"Esc":[92.234,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"F1":[153.871,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"F2":[184.344,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"F3":[215.202,19.387,26.856,27.098,7.623,7.017,11.609,13.065],"F4":[245.672,19.387,26.856,27.098,7.623,7.017,11.609,13.065],"F5":[286.687,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"F6":[317.674,19.387,26.856,27.098,7.623,7.017,11.609,13.065],"F7":[348.144,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"F8":[378.617,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"F9":[418.608,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"F10":[449.695,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"F11":[479.997,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"F12":[512.668,19.387,26.856,27.098,7.623,7.017,11.609,13.065],"PrtSc":[595.914,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"ScrLk":[626.847,19.387,26.856,27.098,7.623,7.017,11.609,13.065],"Pause":[658.046,19.387,26.856,27.098,7.623,7.017,11.609,13.065],"Mute":[700.725,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"VolDown":[731.68,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"VolUp":[762.877,19.387,26.856,27.098,7.624,7.017,11.609,13.065],"Calc":[794.139,19.387,26.856,27.098,7.623,7.017,11.609,13.065],"Grave":[92.577,55.185,26.856,27.098,7.623,7.017,11.609,13.065],"1":[123.05,55.185,26.856,27.098,7.623,7.017,11.609,13.065],"2":[153.907,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"3":[184.377,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"4":[215.243,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"5":[245.716,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"6":[276.574,55.185,26.856,27.098,7.623,7.017,11.609,13.065],"7":[307.044,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"8":[337.545,55.185,26.856,27.098,7.623,7.017,11.609,13.065],"9":[368.018,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"0":[398.875,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"Minus":[429.345,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"Equal":[460.248,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"Backspace":[491.151,55.644,47.644,28.737,9.785,6.558,29.927,12.517],"Insert":[595.914,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"Home":[626.847,55.185,26.856,27.098,7.623,7.017,11.609,13.065],"PgUp":[658.046,55.185,26.856,27.098,7.623,7.017,11.609,13.065],"NumLock":[700.725,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"NumDiv":[731.68,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"NumMul":[762.877,55.185,26.856,27.098,7.624,7.017,11.609,13.065],"NumSub":[794.139,55.185,26.856,27.098,7.623,7.017,11.609,13.065],"Tab":[93.354,94.765,36.524,27.872,8.519,6.486,20.316,13.556],"Q":[135.455,94.765,26.212,26.212,7.41,6.432,11.391,13.349],"W":[166.313,94.765,26.212,26.212,7.41,6.432,11.391,13.349],"E":[196.783,94.765,26.212,26.212,7.41,6.432,11.391,13.349],"R":[227.649,94.765,26.212,26.212,7.41,6.432,11.391,13.349],"T":[258.121,94.765,26.212,26.212,7.411,6.432,11.391,13.349],"Y":[288.979,94.765,26.212,26.212,7.411,6.432,11.391,13.349],"U":[319.449,94.765,26.212,26.212,7.411,6.432,11.391,13.349],"I":[349.95,94.765,26.212,26.212,7.411,6.432,11.391,13.349],"O":[380.423,94.765,26.212,26.212,7.411,6.432,11.391,13.349],"P":[411.281,94.765,26.212,26.212,7.41,6.432,11.391,13.349],"LBracket":[441.751,94.765,26.212,26.212,7.41,6.432,11.391,13.349],"RBracket":[471.098,94.765,26.212,26.212,7.411,6.432,11.391,13.349],"Backslash":[502.271,94.711,36.524,27.872,8.519,6.486,20.316,13.556],"Delete":[596.236,94.765,26.212,26.212,7.411,6.432,11.391,13.349],"End":[627.169,94.765,26.212,26.212,7.41,6.432,11.391,13.349],"PgDn":[658.368,94.765,26.212,26.212,7.41,6.432,11.391,13.349],"Num7":[701.047,94.765,26.212,26.212,7.411,6.432,11.391,13.349],"Num8":[732.002,94.765,26.212,26.212,7.41,6.432,11.391,13.349],"Num9":[763.199,94.765,26.212,26.212,7.411,6.432,11.391,13.349],"NumAdd":[794.906,94.765,25.493,44.775,6.652,6.272,11.407,31.801],"Caps":[93.354,133.017,41.207,27.81,8.383,5.93,25.285,13.767],"A":[140.348,133.017,26.212,26.212,7.41,6.432,11.391,13.349],"S":[172.509,133.017,26.212,26.212,7.41,6.432,11.391,13.349],"D":[203.755,133.017,26.212,26.212,7.411,6.432,11.391,13.349],"F":[235.625,133.017,26.212,26.212,7.41,6.432,11.391,13.349],"G":[266.331,133.017,26.212,26.212,7.41,6.432,11.391,13.349],"H":[297.426,133.017,26.212,26.212,7.41,6.432,11.391,13.349],"J":[328.59,133.017,26.212,26.212,7.41,6.432,11.391,13.349],"K":[359.78,133.017,26.212,26.212,7.411,6.432,11.391,13.349],"L":[390.99,133.017,26.212,26.212,7.411,6.432,11.391,13.349],"Semicolon":[423.224,133.017,26.212,26.212,7.411,6.432,11.391,13.349],"Quote":[455.45,133.017,26.212,26.212,7.41,6.432,11.391,13.349],"Enter":[487.068,133.076,51.727,27.439,8.655,6.373,35.249,13.014],"Num4":[701.047,133.017,26.212,26.212,7.411,6.432,11.391,13.349],"Num5":[732.002,133.017,26.212,26.212,7.41,6.432,11.391,13.349],"Num6":[763.199,133.017,26.212,26.212,7.411,6.432,11.391,13.349],"LShift":[93.354,172.744,52.265,26.281,8.552,5.861,34.828,12.795],"Z":[153.719,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"X":[184.934,172.659,25.423,24.927,6.861,5.976,11.698,12.975],"C":[216.832,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"V":[248.743,172.659,25.423,24.927,6.861,5.976,11.698,12.975],"B":[280.274,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"N":[311.273,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"M":[342.437,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"Comma":[375.578,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"Period":[406.249,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"Slash":[439.969,172.659,25.423,24.927,6.863,5.976,11.698,12.975],"RShift":[478.392,172.134,60.403,28.098,8.317,6.501,43.712,13.148],"Up":[627.563,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"Num1":[701.442,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"Num2":[732.397,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"Num3":[763.594,172.659,25.423,24.927,6.862,5.976,11.698,12.975],"NumEnter":[794.906,175.199,25.493,44.775,6.652,6.272,11.407,31.801],"LCtrl":[95.524,212.154,32.909,27.625,8.617,6.758,15.645,12.663],"LWin":[140.451,212.063,32.909,27.625,8.616,6.758,15.645,12.663],"LAlt":[185.377,212.245,32.909,27.625,8.617,6.758,15.645,12.663],"Space":[233.043,211.043,128.527,29.664,8.9,7.809,111.958,12.955],"RAlt":[373.442,212.245,32.909,27.625,8.617,6.758,15.645,12.663],"RWin":[417.59,212.245,32.909,27.625,8.617,6.758,15.645,12.663],"Menu":[461.738,212.245,32.909,27.625,8.617,6.758,15.645,12.663],"RCtrl":[505.886,212.245,32.909,27.625,8.617,6.758,15.645,12.663],"Left":[596.631,213.594,25.423,24.927,6.862,5.976,11.698,12.975],"Down":[627.563,213.594,25.423,24.927,6.862,5.976,11.698,12.975],"Right":[658.762,213.594,25.423,24.927,6.862,5.976,11.698,12.975],"Num0":[703.844,213.362,46.041,27.563,8.058,6.994,29.643,12.729],"NumDot":[763.594,213.594,25.423,24.927,6.862,5.976,11.698,12.975]};
+const MGPAGE=[1263.82,597.0],SAFE=1.2;
 /* rectangular net: top face in the middle, side bands around it, corners filled */
-function net(g,bl){
-  const {tx,ty,tw,th,si,sb,sf,sL,sB,sF}=g;
-  const Lx=bl+sL, Ly=bl+sB, pr=S.mode==='proj';
-  const kl=Math.max(pr?si/sL:1,1e-3), kb=Math.max(pr?sb/sB:1,1e-3), kf=Math.max(pr?sf/sF:1,1e-3);
-  const X0=Lx-sL, X3=Lx+tw+sL, Y0=Ly-sB, Y3=Ly+th+sF;
-  return {Lx,Ly,X0,X3,Y0,Y3,W:X3+bl,H:Y3+bl,bl,
-    xs:[{a:0,b:Lx,k:kl,an:Lx,ap:tx},{a:Lx,b:Lx+tw,k:1,an:Lx,ap:tx},{a:Lx+tw,b:X3+bl,k:kl,an:Lx+tw,ap:tx+tw}],
-    ys:[{a:0,b:Ly,k:kb,an:Ly,ap:ty},{a:Ly,b:Ly+th,k:1,an:Ly,ap:ty},{a:Ly+th,b:Y3+bl,k:kf,an:Ly+th,ap:ty+th}]};
+function net(g,bl,k){
+  const {tx,ty,si,sb,sf,sL,sB,sF}=g,T=S.tpl==='mg'&&k&&MG[k.id];
+  let W0,H0,l,t,tw,th;
+  if(T){[,,W0,H0,l,t,tw,th]=T}else{tw=g.tw;th=g.th;l=sL;t=sB;W0=tw+2*sL;H0=th+sB+sF}
+  const r=W0-l-tw,b=H0-t-th,Lx=bl+l,Ly=bl+t,pr=S.mode==='proj';
+  const kl=Math.max(pr?si/l:1,1e-3),kr=Math.max(pr?si/r:1,1e-3),kb=Math.max(pr?sb/t:1,1e-3),kf=Math.max(pr?sf/b:1,1e-3);
+  const X0=bl,X3=bl+W0,Y0=bl,Y3=bl+H0;
+  return {Lx,Ly,X0,X3,Y0,Y3,W:X3+bl,H:Y3+bl,bl,tw,th,sB:t,sF:b,tpl:!!T,
+    xs:[{a:0,b:Lx,k:kl,an:Lx,ap:tx},{a:Lx,b:Lx+tw,k:g.tw/tw,an:Lx,ap:tx},{a:Lx+tw,b:X3+bl,k:kr,an:Lx+tw,ap:tx+g.tw}],
+    ys:[{a:0,b:Ly,k:kb,an:Ly,ap:ty},{a:Ly,b:Ly+th,k:g.th/th,an:Ly,ap:ty},{a:Ly+th,b:Y3+bl,k:kf,an:Ly+th,ap:ty+g.th}]};
 }
 /* how each 3D face of the cap takes its part of the rectangle (corners split on the diagonal) */
-function uvFaces(n,g){
-  const {Lx,Ly,X0,X3,Y0,Y3}=n,{tw,th}=g;
+function uvFaces(n){
+  const {Lx,Ly,X0,X3,Y0,Y3,tw,th}=n;
   return {top:[[Lx,Ly],[Lx+tw,Ly],[Lx+tw,Ly+th],[Lx,Ly+th]],
     back:[[Lx,Ly],[Lx+tw,Ly],[X3,Y0],[X0,Y0]],
     front:[[Lx+tw,Ly+th],[Lx,Ly+th],[X0,Y3],[X3,Y3]],
@@ -148,12 +155,12 @@ function text(ctx,str,x,y,size,align,base,maxW){
     ctx.fillStyle=LC;ctx.fillText(l,0,yy)});
   ctx.restore();
 }
-function legends(ctx,k,g,n){
+function legends(ctx,k,n){
   if(k.hide||k.g.hide)return;if(S.leg==='none'&&!k.txt)return;
   const p=label(k);const s2=S.leg==='enko'&&!k.txt?k.ko||'':'';
   if(!p&&!s2)return;
   LC=k.g.lc||S.lc;
-  const {Lx,Ly}=n,{tw,th,sF}=g,pad=1.1;
+  const {Lx,Ly,tw,th,sF}=n,pad=SAFE+.2;
   let sz=S.ls*(p.length>3?.6:p.length>1?.78:1);
   if(S.pos==='front'){
     const fs=Math.min(S.ls*.8,sF*.42),cy=Ly+th+sF*.42;
@@ -170,7 +177,7 @@ function legends(ctx,k,g,n){
 /* ctx is in mm, origin at the net's corner (bleed included) */
 const ORD=[[0,0],[2,0],[0,2],[2,2],[1,0],[1,2],[0,1],[2,1],[1,1]];
 function renderNet(ctx,k,bl,hi,leg=true){
-  const g=geom(k),n=net(g,bl),o=.12;
+  const g=geom(k),n=net(g,bl,k),o=.12;
   ctx.fillStyle=bgOf(k);ctx.fillRect(0,0,n.W,n.H);
   for(const [i,j] of ORD){const X=n.xs[i],Y=n.ys[j];
     const x0=X.a-(i>0?o:0),x1=X.b+(i<2?o:0),y0=Y.a-(j>0?o:0),y1=Y.b+(j<2?o:0);
@@ -178,7 +185,7 @@ function renderNet(ctx,k,bl,hi,leg=true){
     const a=X.k,d=Y.k,e=X.ap-X.k*X.an,f=Y.ap-Y.k*Y.an;
     ctx.transform(1/a,0,0,1/d,-e/a,-f/d);drawPlan(ctx,k,g,hi);ctx.restore();
   }
-  if(leg)legends(ctx,k,g,n);
+  if(leg)legends(ctx,k,n);
   return {g,n};
 }
 
@@ -212,7 +219,7 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on'
 const T3={ok:false};
 const AB=0.6;let ATL=null,ATP=null;
 function layoutAtlas(){
-  const it=KEYS.map(k=>{const g=geom(k),n=net(g,AB);return {k,w:n.W,h:n.H}});
+  const it=KEYS.map(k=>{const g=geom(k),n=net(g,AB,k);return {k,w:n.W,h:n.H}});
   const area=it.reduce((s,a)=>s+(a.w+.6)*(a.h+.6),0);let Wt=Math.max(Math.sqrt(area)*1.12,...it.map(a=>a.w+1));
   const srt=[...it].sort((a,b)=>b.h-a.h);let x=0,y=0,rh=0;
   for(const a of srt){if(x+a.w>Wt){x=0;y+=rh+.6;rh=0}a.k.at={x,y};x+=a.w+.6;rh=Math.max(rh,a.h)}
@@ -229,7 +236,7 @@ function buildMeshes(){
   while(grp.children.length){const m=grp.children.pop();m.geometry.dispose()}
   const T=ATL.width;
   for(const k of KEYS){
-    const g=geom(k),n=net(g,AB),uf=uvFaces(n,g);
+    const g=geom(k),n=net(g,AB,k),uf=uvFaces(n);
     const X=x=>x-KW/2,Z=y=>y-KH/2;
     const tp=[[g.tx,g.ty],[g.tx+g.tw,g.ty],[g.tx+g.tw,g.ty+g.th],[g.tx,g.ty+g.th]];
     const bp=[[g.bx,g.by],[g.bx+g.bw,g.by],[g.bx+g.bw,g.by+g.bh],[g.bx,g.by+g.bh]];
@@ -303,7 +310,7 @@ function init3D(){
 
 /* ---------- plan map ---------- */
 const MAP=$('map');let mapS=1,mapPad=8;
-function planLegends(c,k,g){legends(c,k,{...g,sF:g.sf},{Lx:g.tx,Ly:g.ty})}
+function planLegends(c,k,g){legends(c,k,{Lx:g.tx,Ly:g.ty,tw:g.tw,th:g.th,sF:g.sf})}
 /* c in px; s = px per mm; pad = case border in px; ui = on-screen guides */
 function drawLayout(c,s,pad,ui,hi){
   const w=KW*s+2*pad,h=KH*s+2*pad;
@@ -347,16 +354,17 @@ function drawNet(){
     const c=NET.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=NETBG();c.fillRect(0,0,w,h);
     c.fillStyle='#8a99b0';c.font=`14px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('3D 미리보기나 배치도에서 키를 눌러 보세요',w/2,h/2);
     $('dims').textContent='';return}
-  const bl=S.bleed,g=geom(sel),n=net(g,bl);const sc=Math.min((w-24)/n.W,180/n.H);const h=Math.round(n.H*sc+24);
+  const bl=S.bleed,g=geom(sel),n=net(g,bl,sel);const sc=Math.min((w-24)/n.W,180/n.H);const h=Math.round(n.H*sc+24);
   NET.width=Math.round(w*dpr);NET.height=Math.round(h*dpr);NET.style.height=h+'px';
   const c=NET.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=NETBG();c.fillRect(0,0,w,h);
   const ox=(w-n.W*sc)/2,oy=12;c.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
   renderNet(c,sel,bl,false);
   c.lineWidth=.22;
   if(bl>0){c.strokeStyle='#8a8a8a';c.setLineDash([.4,.5]);c.strokeRect(0,0,n.W,n.H);c.setLineDash([])}
-  c.strokeStyle='#00a651';c.strokeRect(n.X0,n.Y0,n.X3-n.X0,n.Y3-n.Y0);
-  c.strokeStyle='#e60012';c.strokeRect(n.Lx,n.Ly,g.tw,g.th);
-  $('dims').textContent=`${uStr(sel)} · ${rowName(sel)} · 윗면 ${g.tw.toFixed(1)}×${g.th.toFixed(1)}mm · 높이 ${g.H}mm · 전개도 ${(n.X3-n.X0).toFixed(1)}×${(n.Y3-n.Y0).toFixed(1)}mm (도련 제외)`;
+  c.strokeStyle='#6fbf45';c.strokeRect(n.X0,n.Y0,n.X3-n.X0,n.Y3-n.Y0);c.strokeRect(n.Lx,n.Ly,n.tw,n.th);
+  c.lineWidth=.16;c.strokeStyle='#ed2b29';c.strokeRect(n.Lx+SAFE,n.Ly+SAFE,n.tw-2*SAFE,n.th-2*SAFE);
+  const f3=v=>v.toFixed(n.tpl?3:1);
+  $('dims').textContent=`${uStr(sel)} · ${rowName(sel)} · 외곽 ${f3(n.X3-n.X0)}×${f3(n.Y3-n.Y0)}mm · 윗면 ${f3(n.tw)}×${f3(n.th)}mm · 안전영역 ${f3(n.tw-2*SAFE)}×${f3(n.th-2*SAFE)}mm${n.tpl?' · 몬스타기어 규격':''}`;
 }
 const keyCtl=['bKimg','bKclr','iKl','iKh'];
 function select(k,jumpGroup){
@@ -413,6 +421,7 @@ bind('iBg','bg');bind('iLs','ls',()=>$('vLs').textContent=S.ls.toFixed(1)+'mm');
 $('iDpi').addEventListener('change',e=>S.dpi=+e.target.value);
 $('iBl').addEventListener('input',e=>{S.bleed=+e.target.value;$('vBl').textContent=S.bleed.toFixed(1)+'mm';drawNet()});
 $('iSheet').addEventListener('change',e=>S.sheet=e.target.value);
+$('iTpl').addEventListener('change',e=>{S.tpl=e.target.value;$('iSheet').querySelector('[value=mg]').disabled=S.tpl!=='mg';if(S.tpl!=='mg'&&S.sheet==='mg'){S.sheet='kb';$('iSheet').value='kb'}sched(true)});
 $('iLbl').addEventListener('change',e=>S.labels=e.target.checked);
 $('bCenter').addEventListener('click',()=>{S.ox=S.oy=0;S.zoom=100;$('iZoom').value=100;$('vZoom').textContent='100%';sched()});
 const dimIds=[['iSi','si'],['iSb','sb'],['iSf','sf'],['iGap','gap']];
@@ -457,6 +466,11 @@ const SHEETS={a3:[420,297],a4:[297,210]};
 const keyTag=k=>`${k.i+1} ${k.id} ${rowName(k)}-${uStr(k)}`;
 function packPages(items,sheet){
   const M=10,HEAD=14,G=4,lab=S.labels?4:0;
+  if(sheet==='mg'){
+    if(S.tpl!=='mg')return packPages(items,'kb');
+    return [{items:items.map(it=>{const T=MG[it.k.id];return {...it,x:T[0]-it.n.bl,y:T[1]-it.n.bl}}),w:MGPAGE[0],h:MGPAGE[1],
+      rows:[[19.4,'R4'],[55.2,'R4'],[94.8,'R3'],[133,'R2'],[172.7,'R1'],[212.2,'R1']].map(([y,t])=>({t,x:22,y:y+13.5}))}];
+  }
   if(sheet==='kb'){
     const LBL=18,one=items.filter(it=>it.k.w===1&&it.k.h===1);
     const Px=Math.max(...one.map(i=>i.n.W))+G,Py=Math.max(...one.map(i=>i.n.H))+lab+G;
@@ -479,7 +493,7 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 let busy=false;
 function showOv(t){$('ov').classList.add('on');$('ovB').style.width='0%';$('ovT').textContent=t}
 function keyCanvas(cv,k,bl,s,leg,white){
-  const g=geom(k),n=net(g,bl);cv.width=Math.ceil(n.W*s);cv.height=Math.ceil(n.H*s);const c=cv.getContext('2d');
+  const g=geom(k),n=net(g,bl,k);cv.width=Math.ceil(n.W*s);cv.height=Math.ceil(n.H*s);const c=cv.getContext('2d');
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);if(white){c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height)}
   c.setTransform(cv.width/n.W,0,0,cv.height/n.H,0,0);renderNet(c,k,bl,true,leg);return {g,n};
 }
@@ -489,9 +503,9 @@ async function exportFile(kind){
   try{
     groupBB();
     const bl=S.bleed,s=S.dpi/25.4;
-    const items=KEYS.map(k=>{const g=geom(k);return {k,g,n:net(g,bl)}});
+    const items=KEYS.map(k=>{const g=geom(k);return {k,g,n:net(g,bl,k)}});
     const pages=packPages(items,kind==='svg'&&S.sheet!=='kb'?'fit':S.sheet);
-    const head=`108-key 5-side dye-sub keycap template | profile ${S.prof} | side ${S.mode==='proj'?'projected':'undistorted'} | bleed ${bl}mm | ${S.dpi}dpi RGB | GREEN = net outline (print area), RED = top face`;
+    const head=`108-key 5-side dye-sub keycap artwork | ${S.tpl==='mg'?'Monstargear template sizes':'profile '+S.prof} | side ${S.mode==='proj'?'projected':'undistorted'} | bleed ${bl}mm | ${S.dpi}dpi RGB | GREEN = outer print area + top face, RED = safe area (1.2mm)`;
     let done=0;const imgs=new Map();const cv=document.createElement('canvas');
     for(const it of items){keyCanvas(cv,it.k,bl,s,true,true);imgs.set(it.k.i,cv.toDataURL('image/jpeg',.93));
       done++;bar.style.width=(done/KEYS.length*85).toFixed(1)+'%';if(done%4===0)await tick()}
@@ -499,15 +513,16 @@ async function exportFile(kind){
     const name='keycap_108_5side';
     if(kind==='svg'){
       const p=pages[0],f=v=>+v.toFixed(3);
-      let art='',out='',top='',lab='';
+      let art='',out='',top='',safe='',lab='';
       for(const it of p.items){const {x,y,n,g,k}=it;
         art+=`<image id="key${k.i+1}_${k.id}" x="${f(x)}" y="${f(y)}" width="${f(n.W)}" height="${f(n.H)}" preserveAspectRatio="none" href="${imgs.get(k.i)}"/>`;
         out+=`<rect x="${f(x+n.X0)}" y="${f(y+n.Y0)}" width="${f(n.X3-n.X0)}" height="${f(n.Y3-n.Y0)}"/>`;
-        top+=`<rect x="${f(x+n.Lx)}" y="${f(y+n.Ly)}" width="${f(g.tw)}" height="${f(g.th)}"/>`;
+        top+=`<rect x="${f(x+n.Lx)}" y="${f(y+n.Ly)}" width="${f(n.tw)}" height="${f(n.th)}"/>`;
+        safe+=`<rect x="${f(x+n.Lx+SAFE)}" y="${f(y+n.Ly+SAFE)}" width="${f(n.tw-2*SAFE)}" height="${f(n.th-2*SAFE)}"/>`;
         if(S.labels)lab+=`<text x="${f(x)}" y="${f(y+n.H+2.8)}">${keyTag(k)}</text>`}
       if(p.rows)lab+=p.rows.map(r=>`<text x="${r.x}" y="${f(r.y+3)}" font-size="8" font-weight="bold" fill="#111">${r.t}</text>`).join('');
       const svg=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${p.w}mm" height="${p.h}mm" viewBox="0 0 ${p.w} ${p.h}">`+
-        `<g id="artwork">${art}</g><g id="outline" fill="none" stroke="#00a651" stroke-width="0.15">${out}</g><g id="top-face" fill="none" stroke="#e60012" stroke-width="0.15">${top}</g>`+
+        `<g id="artwork">${art}</g><g id="outline" fill="none" stroke="#6fbf45" stroke-width="0.353">${out}</g><g id="top-face" fill="none" stroke="#6fbf45" stroke-width="0.353">${top}</g><g id="safe-area" fill="none" stroke="#ed2b29" stroke-width="0.176">${safe}</g>`+
         `<g id="labels" font-family="Arial" font-size="2.1" fill="#555">${lab}<text x="10" y="16" font-size="3">${head}</text></g></svg>`;
       bar.style.width='100%';await saveFile(name+'.svg',new Blob([svg],{type:'image/svg+xml'}));
     }else{
@@ -517,10 +532,10 @@ async function exportFile(kind){
         if(!doc)doc=new jsPDF({unit:'mm',format:[p.w,p.h],orientation:o,compress:true});else doc.addPage([p.w,p.h],o);
         doc.setFontSize(8);doc.setTextColor(60);doc.text(head+(pages.length>1?` | page ${pi+1}/${pages.length}`:''),10,16);
         for(const {x,y,n,k} of p.items)doc.addImage(imgs.get(k.i),'JPEG',x,y,n.W,n.H,'k'+k.i,'NONE');
-        doc.setLineWidth(.15);doc.setDrawColor(0,166,81);
-        for(const {x,y,n} of p.items)doc.rect(x+n.X0,y+n.Y0,n.X3-n.X0,n.Y3-n.Y0,'S');
-        doc.setDrawColor(230,0,18);
-        for(const {x,y,n,g} of p.items)doc.rect(x+n.Lx,y+n.Ly,g.tw,g.th,'S');
+        doc.setLineWidth(.353);doc.setDrawColor(110,191,69);
+        for(const {x,y,n} of p.items){doc.rect(x+n.X0,y+n.Y0,n.X3-n.X0,n.Y3-n.Y0,'S');doc.rect(x+n.Lx,y+n.Ly,n.tw,n.th,'S')}
+        doc.setLineWidth(.176);doc.setDrawColor(237,43,41);
+        for(const {x,y,n} of p.items)doc.rect(x+n.Lx+SAFE,y+n.Ly+SAFE,n.tw-2*SAFE,n.th-2*SAFE,'S');
         if(S.labels){doc.setFontSize(6);doc.setTextColor(90);for(const it of p.items)doc.text(keyTag(it.k),it.x,it.y+it.n.H+2.8)}
         if(p.rows){doc.setFontSize(20);doc.setTextColor(17);for(const r of p.rows)doc.text(r.t,r.x,r.y+3)}
       });
@@ -538,14 +553,14 @@ async function exportZip(){
   try{
     groupBB();
     const bl=$('cBl').checked?S.bleed:0,leg=$('cLeg').checked,s=S.dpi/25.4,zip=new JSZip(),cv=document.createElement('canvas');
-    const rowsCsv=['file,key,row,size,width_mm,height_mm,top_w_mm,top_h_mm,top_x_mm,top_y_mm,width_px,height_px,dpi'];
+    const rowsCsv=['file,key,row,size,width_mm,height_mm,top_w_mm,top_h_mm,top_x_mm,top_y_mm,bleed_mm,width_px,height_px,dpi'];
     let done=0;
     for(const k of KEYS){
       const {g,n}=keyCanvas(cv,k,bl,s,leg,false);
       const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
       const fn=`${rowName(k)}/${String(k.i+1).padStart(3,'0')}_${k.id}_${uStr(k).replace(/ /g,'')}.png`;
       zip.file(fn,blob);
-      rowsCsv.push([fn,k.id,rowName(k),uStr(k).replace(/ /g,''),n.W.toFixed(2),n.H.toFixed(2),g.tw.toFixed(2),g.th.toFixed(2),n.Lx.toFixed(2),n.Ly.toFixed(2),cv.width,cv.height,S.dpi].join(','));
+      rowsCsv.push([fn,k.id,rowName(k),uStr(k).replace(/ /g,''),n.W.toFixed(3),n.H.toFixed(3),n.tw.toFixed(3),n.th.toFixed(3),n.Lx.toFixed(3),n.Ly.toFixed(3),bl,cv.width,cv.height,S.dpi].join(','));
       done++;bar.style.width=(done/KEYS.length*90).toFixed(1)+'%';if(done%4===0)await tick();
     }
     zip.file('sizes.csv',rowsCsv.join('\n'));
@@ -553,7 +568,8 @@ async function exportZip(){
       '108-key 5-side keycap - per-key crops',
       `Each PNG is one key's rectangular net at ${S.dpi} dpi (place it at width_mm x height_mm).`,
       `Bleed included: ${bl} mm on every side. Legends: ${leg?'included':'not included'}.`,
-      'top_x_mm / top_y_mm = where the top face starts inside the PNG; top_w_mm x top_h_mm = top face size.',
+      'top_x_mm / top_y_mm = where the top face starts inside the PNG; top_w_mm x top_h_mm = top face size. Safe area for letters = top face inset 1.2 mm.',
+      `Sizes: ${S.tpl==='mg'?'Monstargear 5-side template (outer box = print area)':'computed from the keycap profile'}.`,
       `Profile: ${S.prof}, side mode: ${S.mode==='proj'?'projected (continuous from top)':'undistorted'}.`,
       'Folders R4..R1 follow the row naming of the Monstargear template.'].join('\r\n'));
     $('ovT').textContent='ZIP으로 묶는 중…';
@@ -601,6 +617,6 @@ init3D();setGroup(curG,true);
 const start=()=>{groupBB();if(T3.ok){layoutAtlas();buildMeshes();setView('angle')}select(null);run()};
 if(document.fonts)document.fonts.addEventListener('loadingdone',()=>sched());
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px Pretendard','ABCQ한영자ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ←↑→↓−'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(start,start);
-window.__kc={KEYS,S,GROUPS,exportFile,exportZip,geom,net,sched};
+window.__kc={KEYS,S,GROUPS,MG,exportFile,exportZip,geom,net,sched};
 
 }
