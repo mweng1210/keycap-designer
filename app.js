@@ -12,7 +12,7 @@ const PRE={
   dsa:{si:2.75,sb:2.75,sf:2.75,gap:0.85,h:[7.6,7.6,7.6,7.6]}
 };
 const S={prof:'cherry',...JSON.parse(JSON.stringify(PRE.cherry)),mode:'proj',fit:'cover',zoom:100,ox:0,oy:0,bg:'#1d1f27',
-  leg:'enko',pos:'tl',ls:3.4,lc:'#ffffff',ol:true,oc:'#111111',ko:true,dpi:300,bleed:1,sheet:'kb',labels:true};
+  leg:'enko',pos:'tl',ls:3.4,lc:'#ffffff',ol:true,oc:'#111111',ko:true,dpi:300,bleed:1,sheet:'kb',labels:true,cs:'#2b2e36'};
 let SRC=null; // {full,prev}
 let sel=null;
 
@@ -64,10 +64,11 @@ function label(k){
 
 /* ---------- groups ---------- */
 const GROUPS=[
+  {id:'esc',name:'Esc',ids:['Esc']},
   {id:'fn',name:'F키',ids:['F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12']},
-  {id:'num',name:'숫자열',ids:['Grave','1','2','3','4','5','6','7','8','9','0','Minus','Equal']},
+  {id:'num',name:'숫자열',ids:['1','2','3','4','5','6','7','8','9','0','Minus','Equal']},
   {id:'alpha',name:'문자키',ids:[]},
-  {id:'lmod',name:'좌측 특수키',ids:['Esc','Tab','Caps','LShift','LCtrl','LWin','LAlt']},
+  {id:'lmod',name:'좌측 특수키',ids:['Grave','Tab','Caps','LShift','LCtrl','LWin','LAlt']},
   {id:'rmod',name:'우측 특수키',ids:['Backspace','Backslash','Enter','RShift','RAlt','RWin','Menu','RCtrl']},
   {id:'space',name:'스페이스바',ids:['Space']},
   {id:'arrow',name:'방향키',ids:['Up','Left','Down','Right']},
@@ -79,7 +80,7 @@ const GROUPS=[
 GROUPS.forEach(g=>Object.assign(g,{mode:'global',img:null,color:'#e8e4dc',lc:null,hide:false,keys:[]}));
 const alpha=GROUPS.find(g=>g.id==='alpha');
 KEYS.forEach(k=>{k.g=GROUPS.find(g=>g.ids.includes(k.id))||alpha;k.g.keys.push(k)});
-let curG=GROUPS[0];
+let curG=GROUPS[0],gShow=false;
 const custom=g=>g.mode!=='global'||g.lc||g.hide;
 function groupBB(){for(const g of GROUPS){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(const k of g.keys){const q=geom(k);x0=Math.min(x0,q.bx);y0=Math.min(y0,q.by);x1=Math.max(x1,q.bx+q.bw);y1=Math.max(y1,q.by+q.bh)}
@@ -265,7 +266,7 @@ function init3D(){
   const st=$('stage');
   if(!window.THREE){$('smsg').textContent='3D 엔진을 불러오지 못했어요. 배치도와 전개도, 인쇄 파일은 그대로 쓸 수 있어요.';return}
   try{
-    const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.setClearColor(0x16171c);
+    const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.setClearColor(0x16171c);
     st.prepend(r.domElement);T3.r=r;
     const T=Math.min(4096,r.capabilities.maxTextureSize);ATL=document.createElement('canvas');ATL.width=ATL.height=T;
     const sc=new THREE.Scene();T3.scene=sc;
@@ -274,7 +275,7 @@ function init3D(){
     const dl2=new THREE.DirectionalLight(0xffffff,.25);dl2.position.set(300,200,-200);sc.add(dl2);
     const tex=new THREE.CanvasTexture(ATL);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=r.capabilities.getMaxAnisotropy();T3.tex=tex;
     T3.mat=new THREE.MeshStandardMaterial({map:tex,roughness:.62,metalness:0});
-    const plate=new THREE.Mesh(new THREE.BoxGeometry(KW+18,12,KH+18),new THREE.MeshStandardMaterial({color:0x2b2e36,roughness:.8}));plate.position.y=-6.2;sc.add(plate);
+    const plate=new THREE.Mesh(new THREE.BoxGeometry(KW+18,12,KH+18),new THREE.MeshStandardMaterial({color:S.cs,roughness:.75}));plate.position.y=-6.2;sc.add(plate);T3.plate=plate;
     T3.keys=new THREE.Group();sc.add(T3.keys);
     T3.cam=new THREE.PerspectiveCamera(32,1,5,6000);
     T3.ok=true;$('smsg').remove();
@@ -295,42 +296,55 @@ function init3D(){
     el.addEventListener('wheel',e=>{e.preventDefault();cam.r=Math.min(2500,Math.max(120,cam.r*Math.exp(e.deltaY*.0012)));applyCam()},{passive:false});
     const ray=new THREE.Raycaster();
     function pick(e){const b=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},T3.cam);
-      const h=ray.intersectObjects(T3.keys.children,false)[0];if(h)select(h.object.userData.k,true)}
+      const h=ray.intersectObjects(T3.keys.children,false)[0];if(h)toggle(h.object.userData.k)}
   }catch(err){$('smsg').textContent='이 기기에서는 3D 미리보기를 켤 수 없어요. 배치도와 전개도, 인쇄 파일은 그대로 쓸 수 있어요.';T3.ok=false}
 }
 
 /* ---------- plan map ---------- */
 const MAP=$('map');let mapS=1,mapPad=8;
+function planLegends(c,k,g){legends(c,k,{...g,sF:g.sf},{Lx:g.tx,Ly:g.ty})}
+/* c in px; s = px per mm; pad = case border in px; ui = on-screen guides */
+function drawLayout(c,s,pad,ui,hi){
+  const w=KW*s+2*pad,h=KH*s+2*pad;
+  c.fillStyle=S.cs;c.beginPath();if(c.roundRect)c.roundRect(0,0,w,h,pad*.9);else c.rect(0,0,w,h);c.fill();
+  c.save();c.translate(pad,pad);c.scale(s,s);
+  const r=imgRect();
+  if(ui&&r){c.save();c.beginPath();c.rect(-pad/s,-pad/s,KW+2*pad/s,KH+2*pad/s);c.clip();c.globalAlpha=.3;c.drawImage(SRC.prev,r.x,r.y,r.w,r.h);c.restore()}
+  for(const k of KEYS){const g=geom(k);c.save();c.beginPath();c.rect(g.bx,g.by,g.bw,g.bh);c.clip();c.fillStyle=bgOf(k);c.fill();drawPlan(c,k,g,hi);planLegends(c,k,g);c.restore()}
+  for(const k of KEYS){const g=geom(k);
+    if(ui){c.lineWidth=.35;c.strokeStyle='rgba(255,255,255,.55)';c.strokeRect(g.bx,g.by,g.bw,g.bh);
+      c.strokeStyle='rgba(255,255,255,.22)';c.strokeRect(g.tx,g.ty,g.tw,g.th)}
+    else{c.lineWidth=.25;c.strokeStyle='rgba(0,0,0,.28)';c.strokeRect(g.bx,g.by,g.bw,g.bh);
+      c.strokeStyle='rgba(255,255,255,.10)';c.strokeRect(g.tx,g.ty,g.tw,g.th)}}
+  if(ui&&gShow){c.setLineDash([2.2,1.4]);c.lineWidth=.7;c.strokeStyle='#ffd23f';
+    for(const k of curG.keys){const g=geom(k);c.strokeRect(g.bx+.9,g.by+.9,g.bw-1.8,g.bh-1.8)}
+    c.setLineDash([])}
+  if(ui&&sel){const g=geom(sel);c.lineWidth=1.1;c.strokeStyle='#ff5a2e';c.strokeRect(g.bx,g.by,g.bw,g.bh)}
+  c.restore();
+}
 function drawMap(){
   const w=MAP.clientWidth||600,dpr=Math.min(devicePixelRatio,2);mapS=(w-2*mapPad)/KW;const h=Math.round(KH*mapS+2*mapPad);
   if(MAP.width!==Math.round(w*dpr)||MAP.height!==Math.round(h*dpr)){MAP.width=Math.round(w*dpr);MAP.height=Math.round(h*dpr);MAP.style.height=h+'px'}
-  const c=MAP.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#0e0f12';c.fillRect(0,0,w,h);
-  c.save();c.translate(mapPad,mapPad);c.scale(mapS,mapS);
-  c.fillStyle=S.bg;c.fillRect(0,0,KW,KH);
-  const r=imgRect();if(r){c.save();c.beginPath();c.rect(-mapPad/mapS,-mapPad/mapS,KW+2*mapPad/mapS,KH+2*mapPad/mapS);c.clip();c.globalAlpha=.35;c.drawImage(SRC.prev,r.x,r.y,r.w,r.h);c.restore()}
-  for(const k of KEYS){const g=geom(k);c.save();c.beginPath();c.rect(g.bx,g.by,g.bw,g.bh);c.clip();c.fillStyle=bgOf(k);c.fill();drawPlan(c,k,g,false);c.restore()}
-  for(const k of KEYS){const g=geom(k);
-    c.lineWidth=.35;c.strokeStyle='rgba(255,255,255,.55)';c.strokeRect(g.bx,g.by,g.bw,g.bh);
-    c.strokeStyle='rgba(255,255,255,.22)';c.strokeRect(g.tx,g.ty,g.tw,g.th)}
-  c.setLineDash([2.2,1.4]);c.lineWidth=.7;c.strokeStyle='#ffd23f';
-  for(const k of curG.keys){const g=geom(k);c.strokeRect(g.bx+.9,g.by+.9,g.bw-1.8,g.bh-1.8)}
-  c.setLineDash([]);
-  if(sel){const g=geom(sel);c.lineWidth=1.1;c.strokeStyle='#ff5a2e';c.strokeRect(g.bx,g.by,g.bw,g.bh)}
-  c.restore();
+  const c=MAP.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  drawLayout(c,mapS,mapPad,true,false);
 }
 let md=null;
 MAP.addEventListener('pointerdown',e=>{MAP.setPointerCapture(e.pointerId);md={x:e.clientX,y:e.clientY,ox:S.ox,oy:S.oy,mv:false};MAP.classList.add('drag')});
 MAP.addEventListener('pointermove',e=>{if(!md)return;const dx=e.clientX-md.x,dy=e.clientY-md.y;if(Math.hypot(dx,dy)>4)md.mv=true;
   if(md.mv&&SRC){S.ox=md.ox+dx/mapS;S.oy=md.oy+dy/mapS;drawMap();sched()}});
 MAP.addEventListener('pointerup',e=>{MAP.classList.remove('drag');if(md&&!md.mv){const b=MAP.getBoundingClientRect();
-  const x=(e.clientX-b.left-mapPad)/mapS,y=(e.clientY-b.top-mapPad)/mapS;const k=KEYS.find(k=>{const g=geom(k);return x>=g.bx&&x<=g.bx+g.bw&&y>=g.by&&y<=g.by+g.bh});if(k)select(k,true)}md=null});
+  const x=(e.clientX-b.left-mapPad)/mapS,y=(e.clientY-b.top-mapPad)/mapS;const k=KEYS.find(k=>{const g=geom(k);return x>=g.bx&&x<=g.bx+g.bw&&y>=g.by&&y<=g.by+g.bh});if(k)toggle(k)}md=null});
 MAP.addEventListener('wheel',e=>{if(!SRC)return;e.preventDefault();S.zoom=Math.min(400,Math.max(30,Math.round(S.zoom*Math.exp(-e.deltaY*.001))));$('iZoom').value=S.zoom;$('vZoom').textContent=S.zoom+'%';drawMap();sched()},{passive:false});
 new ResizeObserver(()=>drawMap()).observe(MAP);
 
 /* ---------- selected key panel ---------- */
 const NET=$('net');
 function drawNet(){
-  if(!sel)return;const w=NET.clientWidth||320,dpr=Math.min(devicePixelRatio,2);
+  const w=NET.clientWidth||320,dpr=Math.min(devicePixelRatio,2);
+  if(!sel){const h=120;NET.width=Math.round(w*dpr);NET.height=Math.round(h*dpr);NET.style.height=h+'px';
+    const c=NET.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#f4f3f0';c.fillRect(0,0,w,h);
+    c.fillStyle='#8a8a8a';c.font=`14px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('3D 미리보기나 배치도에서 키를 눌러 보세요',w/2,h/2);
+    $('dims').textContent='';return}
   const bl=S.bleed,g=geom(sel),n=net(g,bl);const sc=Math.min((w-24)/n.W,180/n.H);const h=Math.round(n.H*sc+24);
   NET.width=Math.round(w*dpr);NET.height=Math.round(h*dpr);NET.style.height=h+'px';
   const c=NET.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#f4f3f0';c.fillRect(0,0,w,h);
@@ -342,10 +356,17 @@ function drawNet(){
   c.strokeStyle='#e60012';c.strokeRect(n.Lx,n.Ly,g.tw,g.th);
   $('dims').textContent=`${uStr(sel)} · ${rowName(sel)} · 윗면 ${g.tw.toFixed(1)}×${g.th.toFixed(1)}mm · 높이 ${g.H}mm · 전개도 ${(n.X3-n.X0).toFixed(1)}×${(n.Y3-n.Y0).toFixed(1)}mm (도련 제외)`;
 }
-function select(k,jumpGroup){sel=k;$('iSel').value=k.i;$('iKl').value=k.txt;$('iKl').placeholder=label({...k,txt:''})||'(없음)';$('iKh').checked=k.hide;
-  $('kGrp').textContent=`그룹: ${k.g.name}`;if(jumpGroup)setGroup(k.g,true);drawNet();drawMap();markSel()}
-$('iSel').innerHTML=KEYS.map(k=>`<option value="${k.i}">${k.i+1}. ${k.id}${k.ko?' ('+k.ko+')':''} · ${uStr(k)}</option>`).join('');
-$('iSel').addEventListener('change',e=>select(KEYS[+e.target.value],true));
+const keyCtl=['bKimg','bKclr','iKl','iKh'];
+function select(k,jumpGroup){
+  if(!k){sel=null;$('iSel').value='';$('iKl').value='';$('iKl').placeholder='키를 먼저 선택해 주세요';$('iKh').checked=false;$('kGrp').textContent='';
+    keyCtl.forEach(id=>$(id).disabled=true);drawNet();drawMap();markSel();return}
+  sel=k;keyCtl.forEach(id=>$(id).disabled=false);
+  $('iSel').value=k.i;$('iKl').value=k.txt;$('iKl').placeholder=label({...k,txt:''})||'(없음)';$('iKh').checked=k.hide;
+  $('kGrp').textContent=`그룹: ${k.g.name}`;if(jumpGroup){gShow=false;setGroup(k.g,true)}drawNet();drawMap();markSel()}
+/* clicking the selected key again clears the selection */
+function toggle(k){if(k===sel){gShow=false;select(null)}else select(k,true)}
+$('iSel').innerHTML='<option value="">선택 안 함</option>'+KEYS.map(k=>`<option value="${k.i}">${k.i+1}. ${k.id}${k.ko?' ('+k.ko+')':''} · ${uStr(k)}</option>`).join('');
+$('iSel').addEventListener('change',e=>select(e.target.value===''?null:KEYS[+e.target.value],true));
 new ResizeObserver(()=>drawNet()).observe(NET);
 
 /* ---------- group panel ---------- */
@@ -358,7 +379,7 @@ function setGroup(g,quiet){curG=g;chips();
   $('gCol').value=g.color;$('gLcOn').checked=!!g.lc;$('gLc').value=g.lc||'#222222';$('gLcRow').classList.toggle('off',!g.lc);$('gHide').checked=g.hide;
   if(!quiet)drawMap();
 }
-$('gChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setGroup(GROUPS[+b.dataset.i])});
+$('gChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=GROUPS[+b.dataset.i];gShow=!(g===curG&&gShow);setGroup(g)});
 $('gMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curG.mode=b.dataset.v;
   if(curG.mode==='image'&&!curG.img)$('gFile').click();setGroup(curG);sched()});
 $('gImgBtn').addEventListener('click',()=>$('gFile').click());
@@ -542,10 +563,39 @@ async function exportZip(){
 [['bAi','ai'],['bAi2','ai'],['bPdf','pdf'],['bPdf2','pdf'],['bSvg','svg']].forEach(([id,k])=>$(id).addEventListener('click',()=>exportFile(k)));
 $('bZip').addEventListener('click',exportZip);
 
+/* ---------- barebone color & preview images ---------- */
+$('iCs').addEventListener('input',e=>{S.cs=e.target.value;if(T3.plate){T3.plate.material.color.set(S.cs);req()}drawMap()});
+function b64Blob(url){const [h,d]=url.split(',');const bin=atob(d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:h.slice(5,h.indexOf(';'))})}
+async function shot3D(){
+  if(!T3.ok){toast('3D 미리보기가 켜져 있지 않아요.');return}
+  if(busy)return;busy=true;
+  try{
+    const r=T3.r,st=$('stage'),w=st.clientWidth,h=st.clientHeight,f=Math.max(1,Math.min(4,2800/w)),tr=$('iTr').checked;
+    r.setPixelRatio(1);r.setSize(Math.round(w*f),Math.round(h*f),false);r.setClearColor(0x16171c,tr?0:1);
+    r.render(T3.scene,T3.cam);const url=r.domElement.toDataURL('image/png');
+    r.setClearColor(0x16171c,1);r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);req();
+    await saveFile('keycap_preview_3d.png',b64Blob(url));
+  }catch(e){console.error(e);toast('이미지를 만들다 문제가 생겼어요.')}
+  busy=false;
+}
+async function shotMap(){
+  if(busy)return;busy=true;showOv('배치도 이미지 만드는 중…');
+  try{
+    await tick();groupBB();const s=10,pad=12*s,cv=document.createElement('canvas');
+    cv.width=Math.round(KW*s+2*pad);cv.height=Math.round(KH*s+2*pad);
+    const c=cv.getContext('2d');if(!$('iTr').checked){c.fillStyle='#ffffff';c.fillRect(0,0,cv.width,cv.height)}
+    drawLayout(c,s,pad,false,true);$('ovB').style.width='80%';
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));$('ovB').style.width='100%';
+    await saveFile('keycap_layout.png',blob);
+  }catch(e){console.error(e);toast('이미지를 만들다 문제가 생겼어요.')}
+  $('ov').classList.remove('on');busy=false;
+}
+$('bShot').addEventListener('click',shot3D);$('bMapShot').addEventListener('click',shotMap);
+
 /* ---------- start ---------- */
 const smp=sample();SRC={full:smp,prev:smp};
 init3D();setGroup(curG,true);
-const start=()=>{groupBB();if(T3.ok){layoutAtlas();buildMeshes();setView('angle')}select(KEYS.find(k=>k.id==='Q'));run()};
+const start=()=>{groupBB();if(T3.ok){layoutAtlas();buildMeshes();setView('angle')}select(null);run()};
 if(document.fonts)document.fonts.addEventListener('loadingdone',()=>sched());
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px Pretendard','ABCQ한영자ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ←↑→↓−'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(start,start);
 window.__kc={KEYS,S,GROUPS,exportFile,exportZip,geom,net,sched};
