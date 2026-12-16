@@ -75,10 +75,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16p
   </div>
   <div class="card">
     <h2>이미지 배치</h2>
-    <p class="sub">키보드를 위에서 본 배치도예요. 끌어서 이미지를 옮기고, 휠로 확대해요. 키를 누르면 선택되고, 한 번 더 누르면 해제돼요.</p>
+    <p class="sub">키보드를 위에서 본 배치도예요. 끌어서 이미지를 옮기고, 휠로 확대해요. 키를 누르면 선택되고, 한 번 더 누르면 해제돼요. 키가 없는 곳에 흐리게 보이는 이미지는 "빈 곳 이미지 끄기"로 숨길 수 있어요.</p>
     <canvas id="map"></canvas>
     <div class="maprow">
       <button id="bCenter">가운데 맞춤</button>
+      <button id="bGhost" aria-pressed="true">빈 곳 이미지 끄기</button>
       <label class="cs" for="iCs">베어본 색<input type="color" id="iCs" value="#2b2e36"></label>
       <button id="bMapShot">배치도 PNG 저장</button>
       <label class="chk"><input type="checkbox" id="iTr">배경 투명하게 저장</label>

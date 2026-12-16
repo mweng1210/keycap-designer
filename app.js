@@ -12,7 +12,7 @@ const PRE={
   dsa:{si:2.75,sb:2.75,sf:2.75,gap:0.85,h:[7.6,7.6,7.6,7.6]}
 };
 const S={prof:'cherry',...JSON.parse(JSON.stringify(PRE.cherry)),mode:'proj',fit:'cover',zoom:100,ox:0,oy:0,bg:'#1d1f27',
-  leg:'enko',pos:'tl',ls:3.4,lc:'#ffffff',ol:true,oc:'#111111',ko:true,dpi:300,bleed:1,sheet:'kb',labels:true,cs:'#2b2e36'};
+  leg:'enko',pos:'tl',ls:3.4,lc:'#ffffff',ol:true,oc:'#111111',ko:true,dpi:300,bleed:1,sheet:'kb',labels:true,cs:'#2b2e36',ghost:true};
 let SRC=null; // {full,prev}
 let sel=null;
 
@@ -309,7 +309,7 @@ function drawLayout(c,s,pad,ui,hi){
   c.fillStyle=S.cs;c.beginPath();if(c.roundRect)c.roundRect(0,0,w,h,pad*.9);else c.rect(0,0,w,h);c.fill();
   c.save();c.translate(pad,pad);c.scale(s,s);
   const r=imgRect();
-  if(ui&&r){c.save();c.beginPath();c.rect(-pad/s,-pad/s,KW+2*pad/s,KH+2*pad/s);c.clip();c.globalAlpha=.3;c.drawImage(SRC.prev,r.x,r.y,r.w,r.h);c.restore()}
+  if(ui&&r&&S.ghost){c.save();c.beginPath();c.rect(-pad/s,-pad/s,KW+2*pad/s,KH+2*pad/s);c.clip();c.globalAlpha=.3;c.drawImage(SRC.prev,r.x,r.y,r.w,r.h);c.restore()}
   for(const k of KEYS){const g=geom(k);c.save();c.beginPath();c.rect(g.bx,g.by,g.bw,g.bh);c.clip();c.fillStyle=bgOf(k);c.fill();drawPlan(c,k,g,hi);planLegends(c,k,g);c.restore()}
   for(const k of KEYS){const g=geom(k);
     if(ui){c.lineWidth=.35;c.strokeStyle='rgba(255,255,255,.55)';c.strokeRect(g.bx,g.by,g.bw,g.bh);
@@ -590,6 +590,7 @@ async function shotMap(){
   }catch(e){console.error(e);toast('이미지를 만들다 문제가 생겼어요.')}
   $('ov').classList.remove('on');busy=false;
 }
+$('bGhost').addEventListener('click',e=>{S.ghost=!S.ghost;const b=e.currentTarget;b.textContent=S.ghost?'빈 곳 이미지 끄기':'빈 곳 이미지 켜기';b.setAttribute('aria-pressed',S.ghost);drawMap()});
 $('bShot').addEventListener('click',shot3D);$('bMapShot').addEventListener('click',shotMap);
 
 /* ---------- start ---------- */
